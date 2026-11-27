@@ -1,0 +1,11 @@
+# OCR and evidence
+
+`OcrAdapter` separates browser Tesseract implementation from bank/text parser and finance service. Tesseract is lazy-loaded only after user chooses an image and presses read. Thai+English models load in a worker. A single worker is active per form; cancellation aborts/terminates it; finally releases worker and canvas. Browser language caching is enabled; workers are recreated for each read rather than pooled.
+
+QR is scanned before contrast/grayscale OCR processing. Hash original input with Web Crypto; the server also hashes received image bytes. Bank-specific label rules cover KBank, SCB, KTB, Bangkok, Krungsri, TTB, GSB, with a generic fallback. These rules have synthetic-text coverage, not measured accuracy on actual bank layouts. Thai digits and Buddhist years normalize; incomplete/invalid fields remain empty. The editable form is always available after OCR failure. Low confidence highlights amount/date/recipient for review; confidence is engine-wide, not calibrated per field.
+
+Multiple files are queued for separate transaction review, one slip at a time. Only the first active slip is processed; saving advances to the next. Limits: 10 selected files, 3 MB/file on server, image <=20 MP. A shared slip defaults to uploader-only evidence; attach a separately redacted copy to opt in to partner viewing.
+
+Exact duplicate reference/bank, image hash and QR hash are constrained for active transactions in a household. Potential same amount/date/merchant matches are scoped to visible records and require an explicit override in UI. Conflicts concerning a private partner record return only a generic message. A payment receiver can link a settlement receipt to the original transaction; generic bank-to-bank slip linking is not implemented for arbitrary income/transfer pairs.
+
+QR content may lack amount/name/time. OCR does not contact banks and does not establish authenticity. No real bank-slip accuracy measurement has been executed in this environment; parser unit tests use synthetic text only. Required before release: collect consented/anonymized slips from each target bank and verify amount/date/recipient/reference, QR parsing, cancellation and memory behavior on actual Android/iOS devices.

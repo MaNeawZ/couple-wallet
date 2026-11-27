@@ -1,0 +1,1 @@
+ALTER TABLE "transactions" ADD COLUMN "adjustment_direction" text DEFAULT 'INCREASE' NOT NULL;

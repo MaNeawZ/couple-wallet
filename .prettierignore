@@ -1,0 +1,5 @@
+node_modules
+.next
+bun.lock
+src/db/migrations/meta
+docs/REQUIREMENTS.md
